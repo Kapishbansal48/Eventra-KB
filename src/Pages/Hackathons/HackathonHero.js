@@ -1,35 +1,14 @@
 import { motion } from "framer-motion";
 import { Search, X, Rocket, Users, Award, Code2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
-/**
- * HackathonHero Component
- * ---------------------------------------------------------
- * This component serves as the hero section of the Hackathons page.
- * It contains:
- *  - Title & tagline for hackathons
- *  - A live search box with tag filters
- *  - Call-to-action buttons (Explore Hackathons, Host a Hackathon)
- *  - Stats summary section
- *  - Smooth animations using Framer Motion
- * 
- * Props:
- *  - hackathons: array of hackathon objects
- *  - searchQuery: current text in the search input
- *  - setSearchQuery: setter for updating the query
- *  - scrollToCards: callback function to scroll to the hackathon list
- */
 export default function HackathonHero({
   hackathons = [], // default empty array if no hackathons
   searchQuery, // current search term
   setSearchQuery, // function to update the search input
   scrollToCards, // function to scroll down to hackathon cards
 }) {
-  /**
-   * Filter hackathons based on search query
-   * - Matches title, description, location, or tech stack
-   * - Converts everything to lowercase for case-insensitive matching
-   */
   const filteredHackathons = hackathons.filter(
     (h) =>
       h.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -42,10 +21,88 @@ export default function HackathonHero({
 
   // React Router hook to navigate programmatically
   const navigate = useNavigate();
+  const { user, token } = useAuth();
+    const container = {
+    hidden: {},
+    show: { transition: { staggerChildren: 0.15 } },
+  };
+
+  const fadeUp = {
+    hidden: { y: 40, opacity: 0 },
+    show: { y: 0, opacity: 1, transition: { duration: 0.8, ease: "easeOut" } },
+  };
+
+  const floatShape = (i) => ({
+    y: [0, -20 - i * 5, 0],
+    x: [0, 20 + i * 5, 0],
+    rotate: [0, 15, -15, 0],
+    transition: { duration: 6 + i, repeat: Infinity, ease: "easeInOut" },
+  });
+
+  const shapes = [
+    {
+      size: 60,
+      pos: { top: "10%", left: "5%" },
+      color: "from-indigo-400 to-blue-400",
+    },
+    {
+      size: 60,
+      pos: { top: "12%", left: "45%" },
+      color: "from-indigo-300 to-blue-200",
+    },
+    {
+      size: 60,
+      pos: { top: "2%", left: "10%" },
+      color: "from-purple-400 to-pink-400",
+    },
+    {
+      size: 50,
+      pos: { top: "4%", right: "20%" },
+      color: "from-indigo-300 to-blue-200",
+    },
+    {
+      size: 70,
+      pos: { top: "1%", right: "5%" },
+      color: "from-pink-300 to-purple-300",
+    },
+    {
+      size: 80,
+      pos: { top: "10%", right: "10%" },
+      color: "from-purple-400 to-pink-400",
+    },
+    {
+      size: 100,
+      pos: { bottom: "20%", left: "25%" },
+      color: "from-blue-300 to-indigo-300",
+    },
+    {
+      size: 70,
+      pos: { bottom: "15%", right: "15%" },
+      color: "from-pink-300 to-purple-300",
+    },
+    {
+      size: 50,
+      pos: { top: "50%", left: "2%" },
+      color: "from-indigo-300 to-blue-200",
+    },
+  ];
 
   return (
     // UPDATED: Main background gradient and base text color
-    <div className="relative bg-gradient-to-l from-indigo-200 to-white dark:from-gray-900 dark:to-black text-gray-900 dark:text-gray-100 py-6 ">
+    <div className="bg-gradient-to-l from-indigo-200 to-white dark:from-gray-900 dark:to-black">
+      {shapes.map((shape, i) => (
+              <motion.div
+                key={i}
+                animate={floatShape(i)}
+                // Reduced shape opacity in dark mode for a subtler effect
+                className={`absolute rounded-full bg-gradient-to-tr ${shape.color} opacity-30 dark:opacity-15`}
+                style={{
+                  width: `${shape.size}px`,
+                  height: `${shape.size}px`,
+                  ...shape.pos,
+                }}
+              />
+            ))}
       <div className="relative max-w-6xl mx-auto px-8 text-center mt-12">
         <motion.h1
           initial={{ opacity: 0, y: -30 }}
@@ -53,8 +110,7 @@ export default function HackathonHero({
           transition={{ duration: 0.7 }}
           className="text-4xl sm:text-6xl font-extrabold leading-tight"
         >
-          Discover{" "}
-          {/* UPDATED: Text gradient for dark mode */}
+          Discover {/* UPDATED: Text gradient for dark mode */}
           <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 dark:from-indigo-400 dark:via-purple-400 dark:to-pink-400 bg-clip-text text-transparent animate-gradient">
             Amazing Hackathons
           </span>
@@ -135,7 +191,8 @@ export default function HackathonHero({
             {/* UPDATED: Hackathon count text color */}
             <span className="text-sm text-indigo-600 dark:text-indigo-400 font-semibold">
               {filteredHackathons.length}{" "}
-              {filteredHackathons.length === 1 ? "hackathon" : "hackathons"} found
+              {filteredHackathons.length === 1 ? "hackathon" : "hackathons"}{" "}
+              found
             </span>
           </div>
         </motion.div>
@@ -151,13 +208,13 @@ export default function HackathonHero({
           <motion.button
             whileHover={{ scale: 1.07 }}
             whileTap={{ scale: 0.95 }}
-            onClick={() => navigate("/host-hackathon")}
+            onClick={scrollToCards}
             className="relative px-7 py-3.5 rounded-xl font-medium text-gray-800 dark:text-gray-200 shadow-md backdrop-blur-md border border-gray-300 dark:border-gray-600 hover:border-indigo-400 transition-all duration-300 bg-white/70 dark:bg-gray-800/70"
           >
             <span className="relative flex items-center">
               {/* UPDATED: Icon color */}
               <Users className="inline-block w-5 h-5 mr-2 text-indigo-600 dark:text-indigo-400" />
-              Host a Hackathon
+              Explore Hackathons
             </span>
           </motion.button>
 
@@ -165,8 +222,14 @@ export default function HackathonHero({
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            onClick={() => navigate("/host-hackathon")}
-            className="relative px-7 py-3.5 rounded-xl font-medium text-gray-800 shadow-md backdrop-blur-md border border-gray-300 hover:border-indigo-400 transition-all duration-300 bg-white/70"
+            onClick={() => {
+              if (!user) {
+                navigate("/login");
+              } else {
+                navigate("/host-hackathon");
+              }
+            }}
+            className="relative px-7 py-3.5 rounded-xl font-medium text-gray-800 dark:text-gray-100 shadow-md backdrop-blur-md border border-gray-300 hover:border-indigo-400 transition-all duration-300 bg-white/70 dark:bg-gray-800"
           >
             <span className="relative flex items-center">
               <Users className="inline-block w-5 h-5 mr-2 text-indigo-600" />
@@ -177,7 +240,12 @@ export default function HackathonHero({
       </div>
 
       {/* ======================= STATS SECTION ======================= */}
-      <div className="relative max-w-6xl mx-auto px-6 mt-20 mb-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div 
+        className="relative max-w-6xl mx-auto px-6 mt-20 mb-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8"
+        data-aos="fade-up"
+        data-aos-duration="1000"
+        data-aos-delay="200"
+      >
         {[
           { label: "Hackathons Hosted", value: "120+", icon: Rocket },
           { label: "Participants", value: "50k+", icon: Users },
@@ -191,8 +259,11 @@ export default function HackathonHero({
             viewport={{ once: true }}
             transition={{ delay: 0.2 + idx * 0.15, duration: 0.6 }}
             whileHover={{ scale: 1.05 }}
+            // AOS Implementation on individual stats
+            data-aos="zoom-in"
+            data-aos-delay={200 + idx * 150}
             // UPDATED: Stat card styles
-            className="relative bg-gradient-to-br from-indigo-50 to-white dark:from-gray-800 dark:to-gray-700 rounded-3xl shadow-lg p-6 flex flex-col items-center text-center hover:shadow-2xl transition-all duration-300"
+            className="relative bg-gradient-to-br from-indigo-50 to-white dark:from-gray-800 dark:to-gray-800 rounded-3xl shadow-lg p-6 flex flex-col items-center text-center hover:shadow-2xl transition-all duration-300"
           >
             {/* Animated Icon in a circular container */}
             <motion.div

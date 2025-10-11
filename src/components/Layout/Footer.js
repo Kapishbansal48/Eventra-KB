@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FaLinkedin, FaDiscord, FaTelegram } from "react-icons/fa";
+import { FaLinkedin, FaDiscord, FaTelegram, FaInstagram } from "react-icons/fa";
 import { SiX } from "react-icons/si";
 import {
   FaInfoCircle,
@@ -21,12 +21,14 @@ import {
   FaTrophy,
   FaComments,
 } from "react-icons/fa";
+import { Link } from "react-router-dom";
+
 
 // Toast Component
 const Toast = ({ message, type, onClose }) => {
   return (
     <div
-      className={`fixed bottom-4 right-4 p-4 rounded-md shadow-lg text-white ${
+      className={`fixed bottom-4 left-4 p-4 rounded-md shadow-lg text-white ${
         type === "success" ? "bg-green-500" : "bg-red-500"
       } transition-opacity duration-300`}
     >
@@ -153,19 +155,7 @@ const Footer = () => {
       href: "https://github.com/sandeepvashishtha/Eventra",
       icon: (
         <FaGithub
-          // UPDATED: Added dark mode background and hover colors
-          className="size-10 p-2 rounded-full text-indigo-500 bg-white dark:bg-gray-700 shadow-sm hover:shadow-md transition-all duration-300 hover:bg-indigo-100 dark:hover:bg-gray-600"
-          size={20}
-        />
-      ),
-    },
-    {
-      name: "X (formerly Twitter)",
-      href: "https://x.com/#",
-      icon: (
-        <SiX
-          // UPDATED: Added dark mode background and hover colors
-          className="size-10 p-2 rounded-full text-indigo-500 bg-white dark:bg-gray-700 shadow-sm hover:shadow-md transition-all duration-300 hover:bg-indigo-100 dark:hover:bg-gray-600"
+          className="size-10 p-2 rounded-full text-gray-600 dark:text-gray-400 bg-white dark:bg-gray-700 shadow-sm hover:shadow-lg transition-all duration-300 hover:bg-gray-900 hover:text-white dark:hover:bg-white dark:hover:text-gray-900 hover:scale-110 hover:-translate-y-1"
           size={20}
         />
       ),
@@ -175,45 +165,67 @@ const Footer = () => {
       href: "https://www.linkedin.com/in/sandeepvashishtha/",
       icon: (
         <FaLinkedin
-          // UPDATED: Added dark mode background and hover colors
-          className="size-10 p-2 rounded-full text-indigo-500 bg-white dark:bg-gray-700 shadow-sm hover:shadow-md transition-all duration-300 hover:bg-indigo-100 dark:hover:bg-gray-600"
+          className="size-10 p-2 rounded-full text-gray-600 dark:text-gray-400 bg-white dark:bg-gray-700 shadow-sm hover:shadow-lg transition-all duration-300 hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 dark:hover:text-white hover:scale-110 hover:-translate-y-1"
           size={20}
         />
       ),
     },
     {
       name: "Discord",
-      href: "#discord",
+      href: "https://discord.com/",
       icon: (
         <FaDiscord
-          // UPDATED: Added dark mode background and hover colors
-          className="size-10 p-2 rounded-full text-indigo-500 bg-white dark:bg-gray-700 shadow-sm hover:shadow-md transition-all duration-300 hover:bg-indigo-100 dark:hover:bg-gray-600"
+          className="size-10 p-2 rounded-full text-gray-600 dark:text-gray-400 bg-white dark:bg-gray-700 shadow-sm hover:shadow-lg transition-all duration-300 hover:bg-blue-900 hover:text-white dark:hover:bg-blue-600 dark:hover:text-white hover:scale-110 hover:-translate-y-1"
           size={20}
         />
       ),
     },
     {
       name: "Telegram",
-      href: "https://t.me/eventra",
+      href: "https://telegram.com/",
       icon: (
         <FaTelegram
-          // UPDATED: Added dark mode background and hover colors
-          className="size-10 p-2 rounded-full text-indigo-500 bg-white dark:bg-gray-700 shadow-sm hover:shadow-md transition-all duration-300 hover:bg-indigo-100 dark:hover:bg-gray-600"
+          className="size-10 p-2 rounded-full text-gray-600 dark:text-gray-400 bg-white dark:bg-gray-700 shadow-sm hover:shadow-lg transition-all duration-300 hover:bg-blue-700 hover:text-white dark:hover:bg-blue-600 dark:hover:text-white hover:scale-110 hover:-translate-y-1"
           size={20}
         />
       ),
     },
+    {
+      name: "Instagram",
+      href: "https://instagram.com/",
+      icon: (
+        <FaInstagram
+          className="size-10 p-2 rounded-full text-gray-600 dark:text-gray-400 bg-white dark:bg-gray-700 shadow-sm hover:shadow-lg transition-all duration-300 hover:bg-pink-600 hover:text-white dark:hover:bg-pink-600 dark:hover:text-white hover:scale-110 hover:-translate-y-1"
+          size={20}
+        />
+      ),
+    },
+    
   ];
 
   return (
     <>
       {/* UPDATED: Added dark mode background and border colors */}
-      <footer className="bg-indigo-50 dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800">
+      <footer 
+        className="bg-indigo-50 dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800"
+        // AOS Implementation
+        data-aos="fade-up"
+        data-aos-duration="1000"
+        data-aos-offset="100" // Start animation a bit earlier
+        // End AOS Implementation
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-4">
           <div className="grid grid-cols-1 md:grid-cols-5 gap-8">
-            <div className="space-y-4 md:col-span-2">
+            <div 
+              className="space-y-4 md:col-span-2"
+              // AOS Implementation - Logo/Newsletter Column
+              data-aos="fade-up"
+              data-aos-delay="0"
+            >
               {/* UPDATED: Added dark mode text color */}
-              <h2 className="text-3xl font-bold text-indigo-600 dark:text-indigo-400">Eventra</h2>
+              <h2 className="text-3xl font-bold text-indigo-600 dark:text-indigo-400">
+                Eventra
+              </h2>
               {/* UPDATED: Added dark mode text color */}
               <p className="text-gray-600 dark:text-gray-400 text-sm">
                 Open-source event management for communities worldwide.
@@ -255,10 +267,32 @@ const Footer = () => {
                   We respect your privacy. Unsubscribe at any time.
                 </p>
               </div>
+              {/* Social Media Icons - Below Newsletter */}
+              <div className="mt-6">
+                <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100 uppercase tracking-wider mb-3">
+                  Follow Us
+                </h4>
+                <div className="flex space-x-3">
+                  {socialLinks.map((link) => (
+                    <a
+                      key={link.name}
+                      href={link.href}
+                      className="text-gray-400 dark:text-gray-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={link.name}
+                      title={link.name}
+                    >
+                      <span className="sr-only">{link.name}</span>
+                      {link.icon}
+                    </a>
+                  ))}
+                </div>
+              </div>
             </div>
 
             {Object.entries(footerLinks).map(([key, links]) => (
-              <div key={key} className="space-y-3">
+              <div key={key} className="space-y-3 ml-12">
                 {/* UPDATED: Added dark mode text color */}
                 <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100 uppercase tracking-wider">
                   {key.replace("_", " ")}
@@ -266,17 +300,19 @@ const Footer = () => {
                 <ul className="space-y-2">
                   {links.map((link) => (
                     <li key={link.name}>
-                      <a
-                        href={link.href}
-                        // UPDATED: Added dark mode text and hover colors
-                        className="text-sm text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center gap-2 transition-colors"
+                      <Link
+                        to={link.href}
+                        className="text-sm text-gray-600 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center gap-4 transition-all duration-300 hover:translate-x-1 group"
                       >
                         {link.icon && (
-                          // UPDATED: Added dark mode icon text color
-                          <span className="text-indigo-500 dark:text-indigo-400">{link.icon}</span>
+                          <span className="text-indigo-500 dark:text-indigo-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 group-hover:scale-110 transition-all duration-300">
+                            {link.icon}
+                          </span>
                         )}
-                        {link.name}
-                      </a>
+                        <span className="group-hover:font-medium transition-all duration-300">
+                          {link.name}
+                        </span>
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -284,33 +320,14 @@ const Footer = () => {
             ))}
           </div>
 
-          {/* Social Media Icons - Above the line, right side */}
-          <div className="mt-3 pt-2 flex justify-end">
-            <div className="flex space-x-4">
-              {socialLinks.map((link) => (
-                <a
-                  key={link.name}
-                  href={link.href}
-                  // UPDATED: Added dark mode text and hover colors
-                  className="text-gray-400 dark:text-gray-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={link.name}
-                >
-                  <span className="sr-only">{link.name}</span>
-                  {link.icon}
-                </a>
-              ))}
-            </div>
-          </div>
-
           {/* Copyright - Below the line, centered */}
           {/* UPDATED: Added dark mode border color */}
-          <div className="border-t border-gray-400 dark:border-gray-700 mt-4 pt-3 pb-2 flex justify-center">
+          <div className="border-t border-gray-300 dark:border-gray-700 mt-8 pt-4 pb-2 flex flex-col sm:flex-row justify-between items-center gap-4">
             {/* UPDATED: Added dark mode text color */}
             <p className="text-sm text-gray-500 dark:text-gray-400">
-              © {currentYear} Eventra. All rights reserved.
+              © {currentYear} Eventra. All rights reserved. Created with ❤️ by Sandeep Vashishtha, Rhythm and the amazing open-source community.
             </p>
+            
           </div>
         </div>
       </footer>

@@ -9,6 +9,8 @@ import FeedbackButton from "../../components/FeedbackButton"; // Feedback floati
 import { useNavigate } from "react-router-dom"; // Navigation hook from React Router
 import { Link } from "react-router-dom"; // Link component for routing
 import ProjectCTA from "./ProjectCTA";
+// Import mock data directly (assuming it's named mockProjectsData.json in the same folder as ProjectsPage.js)
+import mockProjects from "./mockProjectsData.json"; 
 
 // Skeleton loader for project cards while data is loading
 const SkeletonCard = () => (
@@ -17,7 +19,7 @@ const SkeletonCard = () => (
     <div className="p-6">
       <div className="h-6 bg-gray-200 dark:bg-gray-600 rounded w-3/4 mb-4"></div>
       <div className="h-4 bg-gray-100 dark:bg-gray-600 rounded w-full mb-2"></div>
-      <div className="h-4 bg-gray-100 dark:bg-gray-600 rounded w-5/6 mb-4"></div>
+      <div className="h-4 w-5/6 bg-gray-100 dark:bg-gray-600 rounded w-5/6 mb-4"></div>
       <div className="flex flex-wrap gap-2 mb-4">
         <div className="h-6 bg-gray-100 dark:bg-gray-600 rounded-full w-16"></div>
         <div className="h-6 bg-gray-100 dark:bg-gray-600 rounded-full w-24"></div>
@@ -64,39 +66,51 @@ const ProjectGallery = () => {
 
   const navigate = useNavigate(); // Navigation function
 
-  // Fetch projects and categories from API
+  // Fetch projects and categories from API (or mock data)
   useEffect(() => {
     const fetchProjects = async () => {
       try {
         setIsLoading(true); // Set loading before fetching
         setError(""); // Reset error
 
-        // Fetch project list
+        // --- PRODUCTION LOGIC (Commented out for reliable local run) ---
+        /*
         const response = await apiUtils.get(API_ENDPOINTS.PROJECTS.LIST);
         if (response.ok) {
           const projectsData = await response.json();
-          setProjects(projectsData); // Store fetched projects
+          setProjects(projectsData);
+          const categoriesResponse = await apiUtils.get(
+            API_ENDPOINTS.PROJECTS.CATEGORIES
+          );
+          if (categoriesResponse.ok) {
+            const categoriesData = await categoriesResponse.json();
+            setCategories(["all", ...categoriesData]);
+          }
         } else {
-          throw new Error("Failed to fetch projects");
+          throw new Error("Failed to fetch projects from API");
         }
+        */
 
-        // Fetch project categories
-        const categoriesResponse = await apiUtils.get(
-          API_ENDPOINTS.PROJECTS.CATEGORIES
-        );
-        if (categoriesResponse.ok) {
-          const categoriesData = await categoriesResponse.json();
-          setCategories(["all", ...categoriesData]); // Add "all" option
-        }
+        // --- MOCK DATA FALLBACK/REPLACEMENT ---
+        // Load mock data and simulate network delay
+        setTimeout(() => {
+            const projectsData = mockProjects;
+            setProjects(projectsData);
+            
+            // Extract unique categories from mock data
+            const uniqueCategories = [...new Set(projectsData.map(p => p.category))];
+            setCategories(["all", ...uniqueCategories]);
+            setIsLoading(false);
+        }, 500);
+
       } catch (error) {
         console.error("Error fetching projects:", error);
-        setError("Failed to load projects. Please try again later."); // Show error
-      } finally {
-        setIsLoading(false); // Stop loading
+        setError("Failed to load projects. Please try again later."); 
+        setIsLoading(false);
       }
     };
 
-    fetchProjects(); // Trigger API fetch
+    fetchProjects(); // Trigger data fetch
   }, []);
 
   // Filter, search, and sort projects dynamically
@@ -112,9 +126,9 @@ const ProjectGallery = () => {
         return (
           project.title.toLowerCase().includes(query) ||
           project.description.toLowerCase().includes(query) ||
-          project.techStack.some((tech) =>
+          (project.techStack && project.techStack.some((tech) =>
             tech.toLowerCase().includes(query)
-          ) ||
+          )) ||
           project.category.toLowerCase().includes(query) ||
           project.author.toLowerCase().includes(query)
         );
@@ -144,7 +158,7 @@ const ProjectGallery = () => {
 
   return (
     // UPDATED: Main page background
-    <div className="min-h-screen bg-gray-50 dark:bg-black">
+    <div className="flex flex-col min-h-screen bg-gradient-to-l from-indigo-200 to-white dark:from-indigo-950 dark:to-black">
       {/* Hero Section with CTA */}
       <ProjectHero setShowSubmissionModal={setShowSubmissionModal} scrollToCard={scrollToCard} />
       {/* Main Container */}
@@ -152,11 +166,14 @@ const ProjectGallery = () => {
         {/* Search and Filter Panel */}
         <motion.div
           // UPDATED: Panel background and border
-          className="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-700 mb-8"
+          className="bg-white dark:bg-gray-900 p-6 rounded-2xl shadow-lg border border-gray-100 dark:border-gray-700 mb-8"
           style={{ boxShadow: "0 10px 25px rgba(59, 130, 246, 0.1)" }}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
+          // AOS Implementation
+          data-aos="fade-up"
+          data-aos-duration="800"
         >
           <div className="flex flex-col md:flex-row gap-4 md:items-center">
             {/* Search Input Box */}
@@ -172,7 +189,7 @@ const ProjectGallery = () => {
                 type="text"
                 placeholder="Search projects by name, tech stack, or category..."
                 // UPDATED: Input styles
-                className="block w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 focus:border-indigo-500 dark:focus:border-indigo-400 text-gray-700 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 bg-white dark:bg-gray-700 shadow-sm transition-all duration-300"
+                className="block w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 focus:border-indigo-500 dark:focus:border-indigo-400 text-gray-700 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500 bg-white dark:bg-gray-800 shadow-sm transition-all duration-300"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -186,10 +203,12 @@ const ProjectGallery = () => {
                   className="cursor-pointer relative"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
+                  data-aos="zoom-in"
+                  data-aos-delay="200"
                 >
                   <div
                     // UPDATED: Dropdown button styles
-                    className="flex items-center justify-between px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl shadow-sm bg-white dark:bg-gray-700 hover:ring-2 hover:ring-indigo-500 transition-all"
+                    className="flex items-center justify-between px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl shadow-sm bg-white dark:bg-gray-800 hover:ring-2 hover:ring-indigo-500 transition-all"
                     onClick={() => setCategoryOpen((prev) => !prev)}
                   >
                     <span className="text-gray-700 dark:text-gray-200">
@@ -228,16 +247,18 @@ const ProjectGallery = () => {
                   className="cursor-pointer relative"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
+                  data-aos="zoom-in"
+                  data-aos-delay="300"
                 >
                   <div
                     // UPDATED: Dropdown button styles
                     className="flex items-center justify-between px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl shadow-sm bg-white dark:bg-gray-700 hover:ring-2 hover:ring-indigo-500 transition-all"
                     onClick={() => setSortOpen((prev) => !prev)}
                   >
-                    <span className="text-gray-700">
+                    <span className="text-gray-700 dark:text-gray-300">
                       {sortByLabels[sortBy]}
                     </span>
-                    <FiX className="ml-2 text-gray-400" />
+                    <FiX className="ml-2 text-gray-400 dark:text-gray-500" />
                   </div>
 
                   {/* Sort Dropdown Menu */}
@@ -278,6 +299,8 @@ const ProjectGallery = () => {
                   setSearchQuery(""); // Clear search
                   setSortBy("recent"); // Reset sort
                 }}
+                data-aos="zoom-in"
+                data-aos-delay="400"
               >
                 <FiX className="w-4 h-4 animate-pulse" />
                 Clear Filters
@@ -302,6 +325,7 @@ const ProjectGallery = () => {
               className="bg-red-50 dark:bg-red-900/40 border border-red-200 dark:border-red-700 rounded-xl p-8 text-center"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
+              data-aos="zoom-in"
             >
               <div className="mx-auto max-w-md">
                 <FiAlertCircle className="mx-auto h-12 w-12 text-red-400" />
@@ -334,19 +358,23 @@ const ProjectGallery = () => {
                   },
                 },
               }}
+              // AOS Implementation on the grid container
+              data-aos="fade-up"
+              data-aos-delay="500"
             >
-              {filteredAndSortedProjects.map((project) => (
-                <ProjectCard key={project.id} project={project} />
+              {filteredAndSortedProjects.map((project, index) => (
+                <ProjectCard key={project.id} project={project} index={index} />
               ))}
             </motion.div>
           ) : (
             // No projects found placeholder
             <motion.div
               // UPDATED: Main container styles
-              className="relative overflow-hidden rounded-3xl p-10 text-center shadow-xl border border-gray-100 dark:border-gray-800 bg-gradient-to-br from-white via-indigo-50 to-purple-50 dark:from-gray-800 dark:via-indigo-900/20 dark:to-purple-900/20"
+              className="relative overflow-hidden rounded-3xl p-10 text-center shadow-xl border border-gray-100 dark:border-gray-900 bg-gradient-to-br from-white via-indigo-50 to-purple-50 dark:from-gray-800 dark:via-indigo-900/20 dark:to-purple-900/20"
               initial={{ opacity: 0, y: 30, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 0.6, ease: "easeOut" }}
+              data-aos="zoom-in"
             >
               {/* UPDATED: Glowing gradient background */}
               <motion.div

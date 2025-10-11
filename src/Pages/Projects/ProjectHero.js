@@ -43,7 +43,13 @@ export default function ProjectHero({ setShowSubmissionModal, scrollToCard }) {
 
   return (
     // UPDATED: Main background gradient
-    <div className="relative min-h-screen py-24 overflow-hidden bg-gradient-to-l from-indigo-200 to-white dark:from-gray-900 dark:to-black">
+    <div 
+      className="relative min-h-screen py-24 overflow-hidden bg-gradient-to-l from-indigo-200 to-white dark:from-indigo-950 dark:to-black"
+      // AOS Implementation
+      data-aos="fade-down"
+      data-aos-once="true"
+      data-aos-duration="1000"
+    >
       {/* Floating Shapes */}
       {floatingShapes.map((shape, idx) => (
         <motion.div
@@ -66,8 +72,12 @@ export default function ProjectHero({ setShowSubmissionModal, scrollToCard }) {
       ))}
 
       {/* Continuous Zigzag Icon Train */}
-      <div className="absolute right-8 top-0 h-full flex flex-col items-center justify-start overflow-hidden z-0
-                hidden lg:flex"> {/* hide on small screens, show on large screens */}
+      <div
+        className="absolute right-8 top-0 h-full flex flex-col items-center justify-start overflow-hidden z-0
+                hidden lg:flex"
+      >
+        {" "}
+        {/* hide on small screens, show on large screens */}
         <motion.div
           animate={{ y: ["0%", "-100%"] }}
           transition={{
@@ -109,7 +119,10 @@ export default function ProjectHero({ setShowSubmissionModal, scrollToCard }) {
           // UPDATED: Title text color and gradient
           className="text-4xl sm:text-6xl font-extrabold mb-6 mt-6 bg-gradient-to-r from-indigo-600 dark:from-indigo-400 to-purple-600 dark:to-purple-400 text-transparent bg-clip-text leading-tight"
         >
-          Discover <span className="text-gray-900 dark:text-gray-100">Amazing Projects</span>
+          Discover{" "}
+          <span className="text-gray-900 dark:text-gray-100">
+            Amazing Projects
+          </span>
         </motion.h1>
 
         <motion.p
@@ -138,6 +151,8 @@ export default function ProjectHero({ setShowSubmissionModal, scrollToCard }) {
             whileTap={{ scale: 0.95 }}
             whileHover="hover"
             initial="rest"
+            data-aos="zoom-in"
+            data-aos-delay="400"
           >
             <motion.span
               variants={{
@@ -153,9 +168,11 @@ export default function ProjectHero({ setShowSubmissionModal, scrollToCard }) {
           </motion.button>
           {/* Explore Projects Button */}
           <motion.button
-            className="bg-white dark:bg-gray-800 text-indigo-600 dark:text-indigo-400 px-6 py-3 rounded-2xl font-semibold flex items-center gap-2 shadow-md hover:shadow-xl hover:bg-indigo-50 dark:hover:bg-gray-700 transition-all duration-300"
-            whileTap={{ scale: 0.95 }}
-            onClick={scrollToCard}
+          className="bg-white dark:bg-gray-800 text-indigo-600 dark:text-indigo-400 px-6 py-3 rounded-2xl font-semibold flex items-center gap-2 shadow-md hover:shadow-xl hover:bg-indigo-50 dark:hover:bg-gray-700 transition-all duration-300"
+          whileTap={{ scale: 0.95}}
+          onClick={scrollToCard}
+          data-aos="zoom-in"
+          data-aos-delay="600"
           >
             Explore Projects
             <motion.span
@@ -185,6 +202,9 @@ export default function ProjectHero({ setShowSubmissionModal, scrollToCard }) {
                 stiffness: 120,
               }}
               whileHover={{ scale: 1.05 }}
+              // AOS Implementation on individual stats
+              data-aos="zoom-in"
+              data-aos-delay={700 + idx * 150}
               // UPDATED: Stat card background
               className="bg-gradient-to-r from-indigo-50 to-white dark:from-gray-800 dark:to-gray-700 shadow-md hover:shadow-xl rounded-3xl p-6 flex flex-col items-center justify-center transition-all duration-300"
             >

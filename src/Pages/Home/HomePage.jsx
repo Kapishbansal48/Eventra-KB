@@ -1,21 +1,20 @@
-import Hero from './components/Hero';
-import WhatsHappening from './components/WhatsHappening';
-import Testimonials from './components/Testimonials';
-import GitHubStats from './components/GitHubStats';
-import Contributors from './components/ContributorsCarousel';
-import Community from './components/Community';
+// src/Pages/Home/HomePage.jsx
+import Hero from "./components/Hero";
+import WhatsHappening from "./components/WhatsHappening";
+import GitHubStats from "./components/GitHubStats";
+import Contributors from "./components/ContributorsCarousel";
+import HomeCTA from "./components/HomeCTA";
 
 const HomePage = () => {
-    return (
-        <>
-            <Hero />
-            <WhatsHappening />
-            <Testimonials />
-            <GitHubStats />
-            <Contributors />
-            <Community />
-        </>
-    );
+  return (
+    <>
+      <Hero />
+      <WhatsHappening />
+      <GitHubStats />
+      <Contributors />
+      <HomeCTA></HomeCTA>
+    </>
+  );
 };
 
 export default HomePage;

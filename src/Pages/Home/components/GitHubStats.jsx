@@ -17,6 +17,26 @@ import {
 const GITHUB_USER = "SandeepVashishtha";
 const GITHUB_REPO = "Eventra";
 
+const TOKEN = process.env.REACT_APP_GITHUB_TOKEN || ""; // optional
+const LS_KEY = "eventra:repoStats";
+const CACHE_MS = 30 * 60 * 1000; // 30 min
+
+const readCache = () => {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return null;
+    const { data, ts } = JSON.parse(raw);
+    return Date.now() - ts > CACHE_MS ? null : data;
+  } catch {
+    return null;
+  }
+};
+const writeCache = (data) => {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({ data, ts: Date.now() }));
+  } catch {}
+};
+
 export default function GitHubStats() {
   const [stats, setStats] = useState({
     stars: 0,
@@ -33,56 +53,81 @@ export default function GitHubStats() {
   });
 
   useEffect(() => {
-    async function fetchGitHubStats() {
+    let mounted = true;
+    const cached = readCache();
+    if (cached && mounted) setStats(cached);
+
+    (async () => {
       try {
+        const headers = {
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+          ...(TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {}),
+        };
+
         const repoRes = await fetch(
-          `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}`
+          `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}`,
+          { headers }
         );
+        if (!repoRes.ok) throw new Error(`Repo ${repoRes.status}`);
         const repoData = await repoRes.json();
 
-        const contributorsRes = await fetch(
-          `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contributors?per_page=100`
-        );
-        const contributorsData = await contributorsRes.json();
+        // contributors
+        let contribCount = "—";
+        try {
+          const cRes = await fetch(
+            `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contributors?per_page=100`,
+            { headers }
+          );
+          if (cRes.ok) {
+            const cData = await cRes.json();
+            if (Array.isArray(cData)) contribCount = cData.length;
+          }
+        } catch {}
 
-        const pullsRes = await fetch(
-          `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/pulls?state=open`
-        );
-        const pullsData = await pullsRes.json();
+        // pull requests
+        let prCount = "—";
+        try {
+          const pRes = await fetch(
+            `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/pulls?state=open`,
+            { headers }
+          );
+          if (pRes.ok) {
+            const pData = await pRes.json();
+            if (Array.isArray(pData)) prCount = pData.length;
+          }
+        } catch {}
 
-        const releasesRes = await fetch(
-          `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/releases`
-        );
-        const releasesData = await releasesRes.json();
-
-        const languagesRes = await fetch(
-          `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/languages`
-        );
-        const languagesData = await languagesRes.json();
-
-        setStats({
+        const next = {
           stars: repoData.stargazers_count || 0,
           forks: repoData.forks_count || 0,
           issues: repoData.open_issues_count || 0,
-          contributors: Array.isArray(contributorsData)
-            ? contributorsData.length
-            : 0,
+          contributors: contribCount,
           lastCommit: repoData.pushed_at
             ? new Date(repoData.pushed_at).toLocaleDateString("en-GB")
             : "N/A",
           size: repoData.size || 0,
-          pullRequests: Array.isArray(pullsData) ? pullsData.length : 0,
-          releases: Array.isArray(releasesData) ? releasesData.length : 0,
+          pullRequests: prCount,
+          releases: "—",
           license: repoData.license?.spdx_id || "N/A",
           watchers: repoData.subscribers_count || 0,
-          languages: languagesData || {},
-        });
-      } catch (err) {
-        console.error("Error fetching GitHub stats:", err);
-      }
-    }
+          languages: {},
+        };
 
-    fetchGitHubStats();
+        if (mounted) {
+          setStats(next);
+          writeCache(next);
+        }
+      } catch (err) {
+        console.warn("GitHub stats fetch failed", err);
+        if (!cached && mounted)
+          setStats({ ...stats, stars: "—", forks: "—", issues: "—" });
+      }
+    })();
+
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   const statCards = [
@@ -145,7 +190,7 @@ export default function GitHubStats() {
       label: "Languages",
       value: Object.keys(stats.languages).length
         ? Object.keys(stats.languages).join(", ")
-        : "N/A",
+        : "React",
       icon: <Languages className="text-amber-600" size={40} />,
       link: `https://github.com/${GITHUB_USER}/${GITHUB_REPO}`,
     },
@@ -153,7 +198,7 @@ export default function GitHubStats() {
 
   return (
     // UPDATED: Section background
-    <section className="py-16 bg-gradient-to-l from-indigo-100 to-indigo-50 dark:from-gray-800 dark:to-gray-900">
+    <section className="py-16 bg-gradient-to-t from-indigo-50 via-indigo-100 to-white dark:from-gray-900 dark:via-indigo-900/20 dark:to-black ">
       <div className="max-w-7xl mx-auto px-6">
         <motion.h2
           initial={{ opacity: 0, y: -30 }}
@@ -161,6 +206,9 @@ export default function GitHubStats() {
           transition={{ duration: 0.8 }}
           // UPDATED: Title text color
           className="text-4xl font-extrabold text-center text-gray-900 dark:text-gray-100 mb-10"
+          // AOS Implementation (Title)
+          data-aos="fade-zoom-in"
+          data-aos-once="true"
         >
           Project Statistics
         </motion.h2>
@@ -169,8 +217,12 @@ export default function GitHubStats() {
           initial="hidden"
           animate="show"
           className="flex flex-wrap justify-center gap-6"
+          // AOS Implementation (Card Grid)
+          data-aos="fade-up"
+          data-aos-duration="1000"
+          data-aos-delay="200"
         >
-          {statCards.map(({ label, value, icon, link }) => (
+          {statCards.map(({ label, value, icon, link }, index) => (
             <motion.a
               key={label}
               href={link}
@@ -180,6 +232,9 @@ export default function GitHubStats() {
               whileTap={{ scale: 0.95 }}
               // UPDATED: Card background and border
               className="group flex flex-col items-center justify-center bg-white dark:bg-gray-800 rounded-2xl px-8 py-6 shadow-lg hover:shadow-2xl transition-all duration-300 border border-gray-100 dark:border-gray-700 relative overflow-hidden w-52"
+              // Staggered AOS delay for individual cards
+              data-aos="zoom-in" 
+              data-aos-delay={index * 50} 
             >
               {/* Glow effect */}
               {/* UPDATED: Glow effect for dark mode */}

@@ -1,10 +1,12 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import "./App.css";
+import ToastProvider from "./components/Toastprovider";
 
 // --------------- LAYOUT
 import Navbar from "./components/Layout/Navbar";
 import Footer from "./components/Layout/Footer";
 import ScrollToTop from "./components/ScrollToTop";
+import FeedbackButton from "./components/FeedbackButton";
 
 // --------------- PAGES
 import Contributors from "./components/Contributors";
@@ -35,13 +37,15 @@ import PasswordReset from "./components/auth/PasswordReset";
 // --------------- DASHBOARD PAGES
 import Dashboard from "./components/Dashboard";
 import AdminDashboard from "./components/admin/AdminDashboard";
+import EditProfile from "./components/user/EditProfile";
 import HomePage from "./Pages/Home/HomePage";
 import Terms from "./Pages/Terms";
 import { Privacy } from "./Pages/Privacy";
 import ApiDocs from "./Pages/ApiDocs";
 import HelpCenter from "./Pages/HelpCenter";
+import FAQPage from "./Pages/FAQ/FAQPage";
 
-import { ThemeProvider } from './context/ThemeContext';
+import { ThemeProvider } from "./context/ThemeContext";
 function App() {
   return (
     <ThemeProvider>
@@ -49,8 +53,9 @@ function App() {
         <Router>
           <div className="App">
             <Navbar />
+            <ToastProvider/>
 
-            <main className="min-h-screen">
+            <main className="min-h-screen bg-white dark:bg-black">
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/events" element={<EventsPage />} />
@@ -59,8 +64,12 @@ function App() {
                 <Route path="/contributors" element={<Contributors />} />
                 <Route path="/communityEvent" element={<CommunityEvent />} />
                 <Route path="/leaderBoard" element={<LeaderBoard />} />
-                <Route path="/contributorguide" element={<ContributorGuide />} />
+                <Route
+                  path="/contributorguide"
+                  element={<ContributorGuide />}
+                />
                 <Route path="/about" element={<AboutPage />} />
+                <Route path="/faq" element={<FAQPage />} />
                 <Route path="/terms" element={<Terms />} />
                 <Route path="/privacy" element={<Privacy />} />
                 <Route path="/apiDocs" element={<ApiDocs />} />
@@ -107,6 +116,14 @@ function App() {
                     </ProtectedRoute>
                   }
                 />
+                <Route
+                  path="/profile"
+                  element={
+                    <ProtectedRoute>
+                      <EditProfile />
+                    </ProtectedRoute>
+                  }
+                />
                 {/* Auth routes */}
                 <Route path="/login" element={<Login />} />
                 <Route path="/signup" element={<Signup />} />
@@ -117,6 +134,10 @@ function App() {
             </main>
 
             <ScrollToTop />
+
+            {/* Global floating Feedback button */}
+            <FeedbackButton />
+
             <Footer />
           </div>
         </Router>

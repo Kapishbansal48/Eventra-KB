@@ -1,30 +1,33 @@
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiStar, FiMessageSquare, FiUser, FiMail, FiCheckCircle } from "react-icons/fi";
-import { FaTwitter, FaGithub, FaLinkedin, FaDiscord } from "react-icons/fa";
+import { FaGithub, FaLinkedin, FaDiscord } from "react-icons/fa";
+import { FiChevronDown } from "react-icons/fi"; 
+import { useNavigate } from "react-router-dom";
 import "./FeedbackPage.css";
 
 //Social media links
 const socialLinks = [
   { 
-    name: "Twitter", 
-    icon: <FaTwitter className="w-5 h-5" />, 
+    name: "X", 
+    icon: <span className="w-5 h-5 flex items-center justify-center font-bold">X</span>, 
+    // icon: <FaTwitter className="w-5 h-5" />, 
     href: "https://twitter.com" 
   },
-  { 
-    name: "GitHub", 
-    icon: <FaGithub className="w-5 h-5" />, 
-    href: "https://github.com" 
+  {
+    name: "GitHub",
+    icon: <FaGithub className="w-5 h-5" />,
+    href: "https://github.com/SandeepVashishtha/Eventra",
   },
-  { 
-    name: "LinkedIn", 
-    icon: <FaLinkedin className="w-5 h-5" />, 
-    href: "https://linkedin.com/in" 
+  {
+    name: "LinkedIn",
+    icon: <FaLinkedin className="w-5 h-5" />,
+    href: "https://linkedin.com/in",
   },
-  { 
-    name: "Discord", 
-    icon: <FaDiscord className="w-5 h-5" />, 
-    href: "https://discord.gg/" 
+  {
+    name: "Discord",
+    icon: <FaDiscord className="w-5 h-5" />,
+    href: "https://discord.gg/",
   },
 ];
 
@@ -156,6 +159,7 @@ const FloatingInput = ({
   required = true,
   error,
   icon: Icon,
+  placeholder,
 }) => {
   const [isFocused, setIsFocused] = useState(false);
 
@@ -188,11 +192,12 @@ const FloatingInput = ({
           onChange={onChange}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
-          className={`w-full pt-5 pb-2 px-4 border rounded-lg focus:ring-2 focus:outline-none bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 ${
-            Icon ? "pl-14" : ""
+          placeholder={placeholder}
+          className={`w-full p-4 border rounded-lg focus:ring-2 focus:outline-none bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 ${
+          Icon ? "pl-14" : ""
           } ${
             error
-              ? "border-red-500 focus:ring-red-200"
+              ? "border-red-500 focus:ring-red-200 dark:focus:ring-red-900/50"
               : "border-gray-300 dark:border-gray-600 focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-200 dark:focus:ring-indigo-900/50"
           }`}
         />
@@ -220,6 +225,7 @@ const FloatingSelect = ({
   required = true,
   error,
   icon: Icon,
+  placeholder,
 }) => {
   const [isFocused, setIsFocused] = useState(false);
 
@@ -253,21 +259,23 @@ const FloatingSelect = ({
           onChange={onChange}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
-          className={`w-full pt-5 pb-2 px-4 border rounded-lg focus:ring-2 focus:outline-none bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 ${
-            Icon ? "pl-14" : ""
+          className={`w-full p-4 border rounded-lg focus:ring-2 focus:outline-none bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 appearance-none ${
+          Icon ? "pl-14" : ""
           } ${
             error
-              ? "border-red-500 focus:ring-red-200"
+              ? "border-red-500 focus:ring-red-200 dark:focus:ring-red-900/50"
               : "border-gray-300 dark:border-gray-600 focus:border-indigo-500 dark:focus:border-indigo-400 focus:ring-indigo-200 dark:focus:ring-indigo-900/50"
           }`}
         >
-          <option value=""></option>
+          <option value="" disabled>{placeholder}</option>
           {options.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
             </option>
           ))}
         </select>
+        {/* ✅ ADD THIS ICON FOR THE DROPDOWN ARROW */}
+        <FiChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 dark:text-gray-500 pointer-events-none" />
       </div>
       {error && (
         <motion.p
@@ -284,6 +292,7 @@ const FloatingSelect = ({
 
 // Feedback Page Component
 const FeedbackPage = () => {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -324,19 +333,12 @@ const FeedbackPage = () => {
     if (formData.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       newErrors.email = "Please enter a valid email";
     }
-
-    if (!formData.feedbackType) {
-      newErrors.feedbackType = "Please select a feedback type";
-    }
-
+    
+    // feedbackType and rating are optional; only message is required
     if (!formData.message.trim()) {
       newErrors.message = "Message is required";
     } else if (formData.message.trim().length < 10) {
       newErrors.message = "Message should be at least 10 characters";
-    }
-
-    if (formData.rating === 0) {
-      newErrors.rating = "Please provide a rating";
     }
 
     setErrors(newErrors);
@@ -390,16 +392,31 @@ const FeedbackPage = () => {
 
     // Simulate API call
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await new Promise((resolve) => setTimeout(resolve, 300));
 
-      // Show success toast
+      // Save locally in localStorage
+      try {
+        const existing = JSON.parse(localStorage.getItem("eventra_feedback") || "[]");
+        const payload = {
+          name: formData.name?.trim() || null,
+          email: formData.email?.trim() || null,
+          message: formData.message?.trim(),
+          feedbackType: formData.feedbackType || null,
+          rating: formData.rating || null,
+          submittedAt: new Date().toISOString(),
+        };
+        existing.push(payload);
+        localStorage.setItem("eventra_feedback", JSON.stringify(existing));
+      } catch {}
+
+      // Show success toast (might not be visible due to redirect)
       setToast({
         message:
           "Thank you for your feedback! We appreciate your input and will review it carefully.",
         type: "success",
       });
 
-      // Reset form
+      // Reset form and redirect to homepage
       setFormData({
         name: "",
         email: "",
@@ -407,6 +424,8 @@ const FeedbackPage = () => {
         message: "",
         rating: 0,
       });
+
+      navigate("/");
     } catch (error) {
       setToast({
         message: "There was an error submitting your feedback. Please try again.",
@@ -424,7 +443,11 @@ const FeedbackPage = () => {
 
   return (
     // UPDATED: Main page background
-    <div className="min-h-screen bg-white dark:bg-black flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <div className="min-h-screen bg-white dark:bg-black flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden" onClick={(e) => {
+    if (e.target === e.currentTarget) {
+      navigate("/"); // Closes the form when clicking outside
+    }
+  }}>
       <div className="max-w-4xl w-full mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -441,7 +464,7 @@ const FeedbackPage = () => {
                   Your feedback helps us improve Eventra and create better experiences for our community. We value your input!
                 </p>
 
-                <div className="space-y-4 mt-10">
+                <div className="space-y-4 mt-16">
                   <div className="flex items-center">
                     <div className="bg-white bg-opacity-20 p-2 rounded-full mr-4">
                       <FiMessageSquare className="w-6 h-6" />
@@ -479,28 +502,6 @@ const FeedbackPage = () => {
                   </div>
                 </div>
               </div>
-
-              <div className="mt-10">
-                              <h3 className="font-medium mb-4">Follow Us</h3>
-                              <div className="flex space-x-4">
-                                {socialLinks.map(
-                                  ({name , icon , href}) => (
-                                    <motion.a
-                                      key={name}
-                                      href={href}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      whileHover={{ y: -3 }}
-                                      className="bg-white bg-opacity-20 p-2 rounded-full"
-                                    >
-                                      <span className="sr-only">{name}</span>
-                                      {icon}
-                                    </motion.a>
-                                  )
-                                )}
-                              </div>
-                            </div>
-
               </div>
 
             <div className="md:w-3/5 p-10">
@@ -523,6 +524,7 @@ const FeedbackPage = () => {
                   error={errors.name}
                   icon={FiUser}
                   required={false}
+                  placeholder="Enter your name"
                 />
 
                 <FloatingInput
@@ -534,6 +536,7 @@ const FeedbackPage = () => {
                   error={errors.email}
                   icon={FiMail}
                   required={false}
+                  placeholder="your@email.com"
                 />
 
                 <FloatingSelect
@@ -544,15 +547,17 @@ const FeedbackPage = () => {
                   options={feedbackTypes}
                   error={errors.feedbackType}
                   icon={FiMessageSquare}
+                  placeholder="Select a feedback type"
                 />
 
                 {/* UPDATED: Textarea and its floating label */}
                 <div className="relative mt-6">
+                  <FiMessageSquare className="absolute left-3 top-4 text-gray-400 text-xl" />
                   <motion.label
                     htmlFor="message"
-                    className={`absolute left-4 transition-all duration-300 ${
+                    className={`absolute left-14 transition-all duration-300 ${
                       formData.message
-                        ? "top-0 text-xs text-indigo-600 dark:text-indigo-400 font-medium"
+                        ? "top-3 text-xs text-indigo-600 dark:text-indigo-400 font-medium"
                         : "top-4 text-sm text-gray-500 dark:text-gray-400"
                     } ${errors.message ? "text-red-500 dark:text-red-400" : ""}`}
                     initial={false}
@@ -561,7 +566,8 @@ const FeedbackPage = () => {
                       scale: formData.message ? 0.85 : 1,
                     }}
                   >
-                    Your Message *
+                    
+                     Your Message *
                   </motion.label>
                   <textarea
                     id="message"

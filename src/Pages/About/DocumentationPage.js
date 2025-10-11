@@ -9,18 +9,90 @@ import {
   FiGitBranch,
   FiUsers,
 } from "react-icons/fi";
-import { motion } from "framer-motion";
+import {
+  FiInfo,
+  FiPlayCircle,
+  FiCheckCircle,
+  FiSmartphone,
+  FiAlertCircle,
+  FiPlusCircle,
+  FiBell,
+  FiLock,
+} from "react-icons/fi";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ChevronDown, ChevronUp } from "lucide-react"; // make sure these are imported
 
 export default function DocumentationPage() {
   const sectionVariants = {
     hidden: { opacity: 0, y: 20 },
     visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
   };
+  const faqs = [
+    {
+      question: "What is Eventra?",
+      answer:
+        "Eventra is a platform that provides information about projects, hackathons, events, and more. It helps users stay updated and participate in opportunities that match their interests.",
+      icon: <FiInfo className="w-6 h-6 text-blue-500" />,
+    },
+    {
+      question: "How do I get started with Eventra?",
+      answer:
+        "1. Sign up or log in to Eventra.\n2. Explore the latest projects, hackathons, and events.\n3. Participate or bookmark events that interest you.",
+      icon: <FiPlayCircle className="w-6 h-6 text-green-500" />,
+    },
+    {
+      question: "Is Eventra free to use?",
+      answer:
+        "Yes, Eventra is free to use for browsing and accessing basic event information. Some premium features may require a subscription in the future.",
+      icon: <FiCheckCircle className="w-6 h-6 text-yellow-500" />,
+    },
+    {
+      question: "What platforms does Eventra support?",
+      answer:
+        "Eventra is accessible on Web and Mobile platforms, ensuring you can check events anytime, anywhere.",
+      icon: <FiSmartphone className="w-6 h-6 text-purple-500" />,
+    },
+    {
+      question: "How can I suggest an event or report an issue?",
+      answer:
+        "You can submit suggestions or report issues via our Contact Form or by reaching out to our support email. Please provide detailed information to help us improve Eventra.",
+      icon: <FiAlertCircle className="w-6 h-6 text-red-500" />,
+    },
+    {
+      question: "Can I create my own events on Eventra?",
+      answer:
+        "Yes! Eventra allows registered users to create and manage their own events, hackathons, or project showcases directly from the platform.",
+      icon: <FiPlusCircle className="w-6 h-6 text-indigo-500" />,
+    },
+    {
+      question: "How do I stay updated about upcoming events?",
+      answer:
+        "You can subscribe to notifications, follow specific categories, or bookmark events to get timely updates and reminders.",
+      icon: <FiBell className="w-6 h-6 text-pink-500" />,
+    },
+    {
+      question: "Does Eventra support team collaborations?",
+      answer:
+        "Absolutely. Users can form teams, collaborate on projects, and participate in hackathons together through Eventra's Collaboration Hub.",
+      icon: <FiUsers className="w-6 h-6 text-teal-500" />,
+    },
+    {
+      question: "Is my personal information safe on Eventra?",
+      answer:
+        "Yes. Eventra prioritizes user privacy and security. All personal information is stored securely and is never shared without consent.",
+      icon: <FiLock className="w-6 h-6 text-gray-700" />,
+    },
+  ];
 
-   // UPDATED: Code block styles for dark mode
+  // UPDATED: Code block styles for dark mode
   const codeBlockClass =
     "bg-indigo-50 dark:bg-gray-900 p-6 rounded-xl overflow-x-auto shadow text-indigo-900 dark:text-indigo-300 text-lg font-mono";
+  const [openIndex, setOpenIndex] = useState(null);
 
+  const toggleFAQ = (index) => {
+    setOpenIndex(openIndex === index ? null : index);
+  };
   return (
     // UPDATED: Main page background and text color
     <div className="min-h-screen bg-gray-100 dark:bg-black text-gray-900 dark:text-gray-300 px-6 py-12 space-y-12">
@@ -29,6 +101,9 @@ export default function DocumentationPage() {
         <motion.h1
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
+          // AOS Implementation (Header)
+          data-aos="fade-down"
+          data-aos-once="true"
           // UPDATED: Header text colors
           className="text-5xl font-extrabold text-indigo-900 dark:text-indigo-300 mb-4"
         >
@@ -51,6 +126,9 @@ export default function DocumentationPage() {
         whileInView="visible"
         viewport={{ once: true }}
         variants={sectionVariants}
+        // AOS Implementation
+        data-aos="fade-up"
+        data-aos-delay="0"
       >
         {/* UPDATED: Title icon and text colors */}
         <div className="flex items-center mb-6 text-indigo-800 dark:text-indigo-400">
@@ -61,16 +139,35 @@ export default function DocumentationPage() {
           <div className="space-y-2">
             <h3 className="font-semibold text-xl">Core Features</h3>
             <ul className="list-disc list-inside space-y-1">
-              {/* List items will inherit text color */}
+              <li>Create and manage hackathons</li>
+              <li>Register participants and teams</li>
+              <li>Project submission and tracking</li>
+              <li>Event schedule and agenda management</li>
+              <li>Real-time updates and notifications</li>
+              <li>Judging and scoring system</li>
+              <li>Winner announcement and certificates</li>
+              <li>Discussion forums for participants</li>
+              <li>Resource sharing (guides, datasets, APIs)</li>
+              <li>Customizable hackathon branding</li>
             </ul>
           </div>
           <div className="space-y-2">
             <h3 className="font-semibold text-xl">Platform Features</h3>
             <ul className="list-disc list-inside space-y-1">
-              {/* List items will inherit text color */}
+              <li>User authentication and profiles</li>
+              <li>Dark mode and theme support</li>
+              <li>Responsive and mobile-friendly design</li>
+              <li>Search and filter events/projects</li>
+              <li>Integration with calendar apps</li>
+              <li>Notifications for upcoming deadlines</li>
+              <li>Team collaboration tools</li>
+              <li>Analytics dashboard for organizers</li>
+              <li>Social media sharing and promotion</li>
+              <li>Cloud storage for project files</li>
             </ul>
           </div>
         </div>
+
       </motion.section>
 
       {/* Tech Stack Section */}
@@ -81,6 +178,9 @@ export default function DocumentationPage() {
         whileInView="visible"
         viewport={{ once: true }}
         variants={sectionVariants}
+        // AOS Implementation
+        data-aos="fade-up"
+        data-aos-delay="100"
       >
         {/* UPDATED: Title icon and text colors */}
         <div className="flex items-center mb-6 text-indigo-800 dark:text-indigo-400">
@@ -118,6 +218,9 @@ export default function DocumentationPage() {
         whileInView="visible"
         viewport={{ once: true }}
         variants={sectionVariants}
+        // AOS Implementation
+        data-aos="fade-up"
+        data-aos-delay="200"
       >
         {/* UPDATED: Title icon and text colors */}
         <div className="flex items-center mb-6 text-indigo-800 dark:text-indigo-400">
@@ -226,6 +329,9 @@ export default function DocumentationPage() {
         whileInView="visible"
         viewport={{ once: true }}
         variants={sectionVariants}
+        // AOS Implementation
+        data-aos="fade-up"
+        data-aos-delay="300"
       >
         {/* UPDATED: Title icon and text colors */}
         <div className="flex items-center mb-6 text-indigo-800 dark:text-indigo-400">
@@ -250,6 +356,9 @@ npm start`}
         whileInView="visible"
         viewport={{ once: true }}
         variants={sectionVariants}
+        // AOS Implementation
+        data-aos="fade-up"
+        data-aos-delay="400"
       >
         <div className="flex items-center mb-6 text-indigo-800 dark:text-indigo-400">
           <FiGitBranch className="mr-3 text-3xl" />
@@ -268,6 +377,9 @@ npm start`}
         whileInView="visible"
         viewport={{ once: true }}
         variants={sectionVariants}
+        // AOS Implementation
+        data-aos="fade-up"
+        data-aos-delay="500"
       >
         <div className="flex items-center mb-6 text-indigo-800 dark:text-indigo-400">
           <FiCode className="mr-3 text-3xl" />
@@ -285,6 +397,9 @@ npm start`}
         whileInView="visible"
         viewport={{ once: true }}
         variants={sectionVariants}
+        // AOS Implementation
+        data-aos="fade-up"
+        data-aos-delay="600"
       >
         <div className="flex items-center mb-6 text-indigo-800 dark:text-indigo-400">
           <FiUsers className="mr-3 text-3xl" />
@@ -308,10 +423,65 @@ npm start`}
         </ol>
       </motion.section>
 
+      {/* FAQ Section */}
+      <section 
+        className="max-w-5xl mx-auto p-6 bg-gray-50 dark:bg-gray-900 rounded-2xl shadow-lg"
+        // AOS Implementation
+        data-aos="fade-up"
+        data-aos-delay="700"
+      >
+        <h2 className="text-3xl font-bold mb-10 text-center text-gray-900 dark:text-white">
+          Frequently Asked Questions
+        </h2>
+        <div className="space-y-6">
+          {faqs.map((faq, index) => (
+            <div
+              key={index}
+              className="bg-white dark:bg-gray-800 rounded-xl shadow p-4 cursor-pointer hover:shadow-lg transition-shadow duration-200"
+              onClick={() => toggleFAQ(index)}
+              data-aos="zoom-in-up"
+              data-aos-delay={750 + index * 50}
+            >
+              <div className="flex justify-between items-center">
+                <div className="flex items-center space-x-6">
+                  {faq.icon}
+                  <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200">
+                    {faq.question}
+                  </h3>
+                </div>
+                {openIndex === index ? (
+                  <ChevronUp className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+                ) : (
+                  <ChevronDown className="w-5 h-5 text-gray-600 dark:text-gray-300" />
+                )}
+              </div>
+              <AnimatePresence>
+                {openIndex === index && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.3 }}
+                    className="mt-2 text-gray-700 dark:text-gray-300 whitespace-pre-line"
+                  >
+                    {faq.answer}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* UPDATED: Footer text, border, and link colors */}
-      <footer className="text-center text-indigo-700 dark:text-indigo-400 mt-24 border-t border-indigo-200 dark:border-gray-700 pt-8 pb-6">
+      <footer 
+        className="text-center text-indigo-700 dark:text-indigo-400 mt-24 border-t border-indigo-200 dark:border-gray-700 pt-8 pb-6"
+        data-aos="fade-up"
+        data-aos-offset="50"
+      >
         <p className="text-indigo-800 dark:text-indigo-300 text-lg font-medium">
-          Built with <span className="text-red-500">❤️</span> by the Eventra Team.
+          Built with <span className="text-red-500">❤️</span> by the Eventra
+          Team.
         </p>
         <p className="mt-2 text-indigo-700 dark:text-indigo-400 text-base">
           Visit{" "}
